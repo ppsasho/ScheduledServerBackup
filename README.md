@@ -6,8 +6,6 @@
 
   * **BackupServer.API**: Receives uploaded `.zip` archives, validates requests with `CryptographicOperations.FixedTimeEquals`, stores files under `BackupStorage:RootPath`, and dynamically sizes Kestrel/form upload limits (`MaxUploadSizeMB` + 10 MB buffer).
 
-  * **Config Resolution & Precedence**: `ConfigHelper.ResolveExternalConfigPath` steps out from `AppContext.BaseDirectory` to `DatabaseBackup\BackupConfig\backup-config.json` (`optional: true, reloadOnChange: true`), overriding internal `appsettings.json` fallbacks.
-
 ## Prerequisites
 
 * .NET 8 SDK
