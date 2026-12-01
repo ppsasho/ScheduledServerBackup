@@ -1,4 +1,4 @@
-* # Automated Database Backup System
+# Automated Database Backup System
 
   A .NET 8 automated backup solution with external configuration (`backup-config.json`), dynamic path resolution, and startup validation:
 
