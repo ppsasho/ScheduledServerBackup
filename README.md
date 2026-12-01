@@ -88,8 +88,6 @@ Create an empty SQL Server database (e.g., `BackupAgentHangfire`)—Hangfire cre
 | `EmailSettings` | `Username` / `Password` | Sender address and SMTP credentials (leave `Password` empty for Mailpit). | 
 | `EmailSettings` | `To` | Recipient address for `[Backup Succeeded]` and `[Backup Failed]` alerts. | 
 
-*(For live SMTP or production secrets, use `dotnet user-secrets`, environment variables, or protected external config instead of committing secrets.)*
-
 ## Startup Validation
 
 * **Worker (`StartupConfigurationValidator.ValidateAndLog`)**: Validates `HangfireConnection`, `SourceFilePath`, `LocalBackupRoot`, `UploadUrl`, and `FridayHour`/`FridayMinute` ranges after host build, warns on API key mismatch, and logs active settings.
