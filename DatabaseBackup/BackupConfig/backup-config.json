@@ -1,0 +1,37 @@
+{
+    "BackupJob": {
+      "SourceFilePath": "C:\\ClientApp\\Data\\database.db",
+      "LocalBackupRoot": "C:\\Backups\\Local",
+      "UploadUrl": "https://localhost:7230/api/backup/upload",
+      "ApiKey": "luxury-phobia-hazelnut-shrivel-fountain-revocable-upturned-lash-entitle-endurance-chatroom-paternal-unsliced",
+      "ClientName": "DefaultClient",
+      "FridayHour": 18,
+      "FridayMinute": 0
+    },
+    "ConnectionStrings": {
+      "HangfireConnection": "Server=.;Database=BackupAgentHangfire;Trusted_Connection=True;TrustServerCertificate=True;"
+    },
+    "EmailSettings": {
+      "Host": "localhost",
+      "Port": 1025,
+      "Username": "alerts@localhost.local",
+      "Password": "",
+      "To": "admin@localhost.local"
+    },
+    "ApiKeyAuth": {
+      "HeaderName": "X-Api-Key",
+      "Key": "luxury-phobia-hazelnut-shrivel-fountain-revocable-upturned-lash-entitle-endurance-chatroom-paternal-unsliced"
+    },
+    "BackupStorage": {
+      "RootPath": "C:\\Backups\\Uploaded",
+      "MaxUploadSizeMB": 1024
+    },
+    "Logging": {
+      "LogLevel": {
+        "Default": "Information",
+        "Microsoft.Hosting.Lifetime": "Information",
+        "Microsoft.AspNetCore": "Warning"
+      }
+    },
+    "AllowedHosts": "*"
+  }

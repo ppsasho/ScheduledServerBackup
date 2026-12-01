@@ -15,11 +15,19 @@ namespace BackupAgent.Worker
             builder.Services.AddWindowsService();
             builder.Services.AddHttpClient();
 
+            string externalConfigPath = Backup.Shared.Helper.ConfigHelper.ResolveExternalConfigPath("backup-config.json");
+
+            builder.Configuration.AddJsonFile(
+                path: externalConfigPath,
+                optional: true,
+                reloadOnChange: true);
+
             builder.Services.Configure<BackupJobOptions>(
                 builder.Configuration.GetSection("BackupJob"));
 
             builder.Services.AddScoped<IBackupService, BackupService>();
             builder.Services.AddHostedService<Worker>();
+            builder.Services.AddScoped<IBackupAlertService, BackupAlertService>();
 
             var hangfireConnection = builder.Configuration.GetConnectionString("HangfireConnection");
 
@@ -42,6 +50,10 @@ namespace BackupAgent.Worker
             }
 
             var host = builder.Build();
+
+            var logger = host.Services.GetRequiredService<ILogger<Program>>();
+            var configuration = host.Services.GetRequiredService<IConfiguration>();
+            StartupConfigurationValidator.ValidateAndLog(configuration, logger);
 
             //            Tried to auto create Hangfire database for convenience purposes, but a lot of errors came by.
             //            So, I commented this out. You can create the Hangfire database manually using the connection string in appsettings.json.
@@ -77,8 +89,8 @@ namespace BackupAgent.Worker
 
                 //Test backup immediately after the line below executes
 
-                backgroundJobClient.Enqueue<IBackupService>(
-                    service => service.ExecuteBackupAsync(CancellationToken.None));
+                //backgroundJobClient.Enqueue<IBackupService>(
+                //    service => service.ExecuteBackupAsync(CancellationToken.None));
             }
 
             await host.RunAsync();

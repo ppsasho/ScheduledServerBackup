@@ -19,8 +19,6 @@ namespace BackupServer.API.Controllers
         }
 
         [HttpPost("upload")]
-        [RequestSizeLimit(524_288_000)]
-        [RequestFormLimits(MultipartBodyLengthLimit = 524_288_000)]
         public async Task<IActionResult> Upload(
             [FromForm] UploadBackupDto uploadBackupDto,
             [FromForm(Name = "ApiKey")] string? apiKey,
@@ -37,6 +35,16 @@ namespace BackupServer.API.Controllers
             if (uploadBackupDto?.BackupFile == null || uploadBackupDto.BackupFile.Length == 0)
             {
                 return BadRequest("No backup file was provided.");
+            }
+
+            long maxUploadSizeMb = _configuration.GetValue<long?>("BackupStorage:MaxUploadSizeMB") ?? 1024;
+            long maxUploadBytes = maxUploadSizeMb * 1024L * 1024L;
+
+            if (uploadBackupDto.BackupFile.Length > maxUploadBytes)
+            {
+                return StatusCode(
+                    StatusCodes.Status413PayloadTooLarge,
+                    $"Backup file exceeds the maximum allowed size of {maxUploadSizeMb} MB.");
             }
 
             if (!Path.GetExtension(uploadBackupDto.BackupFile.FileName).Equals(".zip", StringComparison.OrdinalIgnoreCase))
