@@ -1,6 +1,6 @@
 # Automated Database Backup System
 
-  A .NET 8 automated backup solution with external configuration (`backup-config.json`), dynamic path resolution, and startup validation:
+  A .NET 8 automated backup solution with external configuration (`backup-config.json`)
 
   * **BackupAgent.Worker**: Uses Hangfire (SQL Server) to schedule weekly Friday backups (`weekly-friday-db-backup`), zips target files, retries transient upload failures with exponential backoff + jitter, and sends email alerts via MailKit.
 
