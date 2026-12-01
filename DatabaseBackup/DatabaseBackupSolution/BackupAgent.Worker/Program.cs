@@ -77,8 +77,8 @@ namespace BackupAgent.Worker
 
                 //Test backup immediately after the line below executes
 
-                //backgroundJobClient.Enqueue<IBackupService>(
-                //    service => service.ExecuteBackupAsync(CancellationToken.None));
+                backgroundJobClient.Enqueue<IBackupService>(
+                    service => service.ExecuteBackupAsync(CancellationToken.None));
             }
 
             await host.RunAsync();

@@ -8,5 +8,6 @@
         public string? ClientName { get; set; }
         public int FridayHour { get; set; } = 18;
         public int FridayMinute { get; set; } = 0;
+        public string? ApiKey { get; set; }
     }
 }

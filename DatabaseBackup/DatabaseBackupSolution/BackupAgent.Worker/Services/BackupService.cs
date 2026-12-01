@@ -1,9 +1,6 @@
-﻿
-using System.IO.Compression;
-using System.Net.Http;
+﻿using System.IO.Compression;
 using System.Net.Http.Headers;
 using BackupAgent.Worker.Options;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace BackupAgent.Worker.Services
@@ -27,9 +24,12 @@ namespace BackupAgent.Worker.Services
             ILogger<BackupService> logger)
         {
             _options = options.Value;
-            _httpClientFactory = httpClientFactory;
-            _environment = environment;
-            _logger = logger;
+            _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
+            _environment = environment ?? throw new ArgumentNullException(nameof(environment));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            
+            _logger.LogInformation("BackupService initialized with ApiKey: {ApiKey}", 
+                string.IsNullOrWhiteSpace(_options.ApiKey) ? "[NULL/EMPTY]" : "***SET***");
         }
 
         public async Task ExecuteBackupAsync(CancellationToken cancellationToken = default)
@@ -106,6 +106,8 @@ namespace BackupAgent.Worker.Services
             _logger.LogInformation("Created backup archive '{ZipFilePath}'", zipFilePath);
 
             using HttpClient httpClient = _httpClientFactory.CreateClient();
+            using var request = new HttpRequestMessage(HttpMethod.Post, _options.UploadUrl);
+
             using var multipartContent = new MultipartFormDataContent();
 
             await using var zipStream = new FileStream(
@@ -127,11 +129,20 @@ namespace BackupAgent.Worker.Services
                 multipartContent.Add(new StringContent(_options.ClientName), name: "ClientName");
             }
 
-            HttpResponseMessage response = await httpClient.PostAsync(
-                _options.UploadUrl,
-                multipartContent,
-                cancellationToken);
+            if (!string.IsNullOrWhiteSpace(_options.ApiKey))
+            {
+                _logger.LogInformation("Adding ApiKey to form data: {ApiKey}", 
+                    _options.ApiKey.Substring(0, Math.Min(10, _options.ApiKey.Length)) + "...");
+                multipartContent.Add(new StringContent(_options.ApiKey), name: "ApiKey");
+            }
+            else
+            {
+                _logger.LogWarning("ApiKey is null or empty!");
+            }
 
+            request.Content = multipartContent;
+
+            HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken);
             response.EnsureSuccessStatusCode();
 
             _logger.LogInformation(

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration.Json;
+
 namespace BackupServer.API
 {
     public class Program
@@ -5,9 +7,15 @@ namespace BackupServer.API
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Configuration.Sources.Insert(0, 
+                new JsonConfigurationSource 
+                { 
+                    Path = "appsettings.json", 
+                    Optional = false, 
+                    ReloadOnChange = false 
+                });
 
             // Add services to the container.
-
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -23,7 +31,6 @@ namespace BackupServer.API
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 

@@ -1,5 +1,7 @@
 ﻿using Backup.Shared.DTOs.BackupDTO;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace BackupServer.API.Controllers
 {
@@ -17,12 +19,21 @@ namespace BackupServer.API.Controllers
         }
 
         [HttpPost("upload")]
-        
-        [RequestSizeLimit(524_288_000)]  // Set Limit for file size (currently 500MB)
-
+        [RequestSizeLimit(524_288_000)]
         [RequestFormLimits(MultipartBodyLengthLimit = 524_288_000)]
-        public async Task<IActionResult> Upload([FromForm] UploadBackupDto uploadBackupDto, CancellationToken cancellationToken)
+        public async Task<IActionResult> Upload(
+            [FromForm] UploadBackupDto uploadBackupDto,
+            [FromForm(Name = "ApiKey")] string? apiKey,
+            CancellationToken cancellationToken)
         {
+            if (!IsApiKeyValid(apiKey))
+            {
+                _logger.LogWarning(
+                    "Rejected backup upload due to missing or invalid API key from {RemoteIp}.",
+                    HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown");
+                return Unauthorized("Invalid or missing API key.");
+            }
+
             if (uploadBackupDto?.BackupFile == null || uploadBackupDto.BackupFile.Length == 0)
             {
                 return BadRequest("No backup file was provided.");
@@ -82,6 +93,29 @@ namespace BackupServer.API.Controllers
                 SavedPath = destinationPath,
                 UploadedAtUtc = DateTime.UtcNow
             });
+        }
+
+        private bool IsApiKeyValid(string? providedKey)
+        {
+            var expectedKey = _configuration["ApiKeyAuth:Key"];
+
+            if (string.IsNullOrWhiteSpace(expectedKey))
+            {
+                _logger.LogError("ApiKeyAuth:Key is not configured on the server.");
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(providedKey))
+            {
+                _logger.LogWarning("No API key provided in form data.");
+                return false;
+            }
+
+            var expectedBytes = Encoding.UTF8.GetBytes(expectedKey);
+            var providedBytes = Encoding.UTF8.GetBytes(providedKey);
+
+            return expectedBytes.Length == providedBytes.Length &&
+                   CryptographicOperations.FixedTimeEquals(expectedBytes, providedBytes);
         }
     }
 }
