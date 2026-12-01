@@ -20,7 +20,7 @@
 
 ### 1. Database & Connection String
 
-Create an empty SQL Server database (e.g., `BackupAgentHangfire`)—Hangfire creates its tables automatically on startup. Set the connection string in `backup-config.json` or `BackupAgent.Worker/appsettings.json` (and `appsettings.Development.json`):
+Create an empty SQL Server database (`BackupAgentHangfire`) — Hangfire creates its tables automatically on startup. Set the connection string in `backup-config.json` or `BackupAgent.Worker/appsettings.json` (and `appsettings.Development.json`):
 
 ```
 {
